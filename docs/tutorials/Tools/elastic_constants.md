@@ -1,3 +1,5 @@
+# Elastic constants with the Python scripts
+
 Andrew Walker (building on work by Dan Wilson) provides some python
 scripts for calculating elastic constants using CASTEP, available from
 https://github.com/andreww/elastic-constants. The tool comes in two
