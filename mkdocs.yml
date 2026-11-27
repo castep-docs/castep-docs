@@ -198,5 +198,5 @@ plugins:
       # `REPO_root` and the `REPO_root/docs` folder, then readthedocs can build
       # the docs (since readthedocs always builds the docs in the `REPO_root`).
       bib_file: refs.bib
-      # default "{number}", to avoid conflict with user-defined footnotes
-      footnote_format: "ref{number}"
+      # default "{key}", to avoid conflict with user-defined footnotes
+      footnote_format: "ref{key}"
