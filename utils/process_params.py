@@ -32,7 +32,7 @@ def add_footnote(df: pd.DataFrame, key: str, footnote: str) -> None:
     KeyError
         Key not found or matches multiple.
     """
-    ind: pd.Index = df[df["name"].str.match(rf"{key}(\$|$)")].index
+    ind: pd.Index = df[df["name"].str.match(rf"{key}(\[|$)")].index
 
     if not len(ind):
         raise KeyError(f"Key ({key}) matched no elements.")
@@ -41,7 +41,7 @@ def add_footnote(df: pd.DataFrame, key: str, footnote: str) -> None:
 
     footnotes[footnote].append(key)
     fn_ind = next(i for i, k in enumerate(footnotes, 1) if k == footnote)
-    df.loc[ind[0], "name"] += f"$^{fn_ind}$"
+    df.loc[ind[0], "name"] += f"[^{fn_ind}]"
 
 
 def add_mutex(df: pd.DataFrame, *keys: str) -> None:
@@ -64,7 +64,7 @@ def add_mutex(df: pd.DataFrame, *keys: str) -> None:
     if len(keys) < 2:
         raise ValueError("Not enough keys given in mutex")
 
-    data = df[df["name"].str.match(rf"({'|'.join(keys)})(\$|$)")]
+    data = df[df["name"].str.match(rf"({'|'.join(keys)})(\[|$)")]
 
     if not len(data):
         raise KeyError(f"Key ({', '.join(keys)}) matched no elements.")
@@ -123,12 +123,12 @@ for component in ("cell", "parameters"):
             ["name", "type", "summary", "description", "level"]
         ).to_markdown(index=False),
         footnotes="\n\n".join(
-            f"$^{i}$ {fn}"
+            f"[^{i}]: {fn}"
             for i, fn in enumerate(
                 (
                     fn
                     for fn, keys in footnotes.items()
-                    if len(section[section["name"].str.match(rf"({'|'.join(keys)})(\$|$)")])
+                    if len(section[section["name"].str.match(rf"({'|'.join(keys)})(\[|$)")])
                 ),
                 1,
             )
