@@ -20,7 +20,7 @@ rinner/rcore  :  Pseudisation radius for augmentation functions and pseudo-core 
 COARSE/MEDIUM/FINE : Recommended cutoff energies in atomic units (Hartree)
 projn         : Descriptions of projectors to include, separated by semicolons.
 
-yntax of a projector is in its briefest form
+Syntax of a projector is in its briefest form
 
  <n><l>           where digits <n> and <l> denote the atomic quantum numbers eg 30 for 3s
               In fact this is equivalent to the expanded form "<n><l>UU" where the
