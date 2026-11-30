@@ -1,4 +1,4 @@
-mkdocs~=1.2
-mkdocs-material~=8.2.1
-mkdocs-bibtex~=2.14.1
+mkdocs==1.6.1
+mkdocs-material==9.8.2
+mkdocs-bibtex==4.4.0
 castep_pygments @ git+https://github.com/oerc0122/castep_pygments.git
