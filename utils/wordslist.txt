@@ -13,6 +13,7 @@ AlmaBTE
 AM0
 anharmonicity/S
 Ansatz
+API/S
 ARCHER2
 ASE
 aspherical
