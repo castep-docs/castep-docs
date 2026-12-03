@@ -55,11 +55,11 @@ Two limits are absolute and apply regardless of the tool:
     Letting a model that already “knows” how to use CASTEP help you operate it
 
 !!! failure "Prohibited"
-    Pasting entire CASTEP source files or your modifications into a public or free model to “explain” or “refactor” them.
+    * Pasting entire CASTEP source files or your modifications into a public or free model to “explain” or “refactor” them.
 
-    Using CASTEP source code to train, fine-tune or build any AI model or a functional equivalent of CASTEP.
+    * Using CASTEP source code to train, fine-tune or build any AI model or a functional equivalent of CASTEP.
 
-    Sharing public repository access or login credentials with an AI tool.
+    * Sharing public repository access or login credentials with an AI tool.
 
 *There is a difference between an AI knowing how to use CASTEP — which is helpful — and an AI possessing the CASTEP source code, which is not permitted.*
 
