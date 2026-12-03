@@ -29,17 +29,17 @@ The practical test: **before sending anything related to CASTEP to an AI tool, a
 ## 04 What you must never do
 Two limits are absolute and apply regardless of the tool:
 
-⚠ **No training, no model-building, no clones**
+!!! failure "No training, no model-building, no clones"
 
-You must not use CASTEP source code to train, fine-tune or build any AI model, code model or dataset, or to help create software that reproduces CASTEP or any material part of it. Using AI to clone CASTEP is a serious breach of the license agreement.
+    You must not use CASTEP source code to train, fine-tune or build any AI model, code model or dataset, or to help create software that reproduces CASTEP or any material part of it. Using AI to clone CASTEP is a serious breach of the license agreement.
 
-⚠ **No confidential code to public AI**
+!!! failure "No confidential code to public AI"
 
-You must not feed CASTEP source code into a public, free or consumer-tier model, or an inappropriately configured business/enterprise-tier models — for example to “explain” or “refactor” — as this discloses CASTEP IP to a third party and may add CASTEP code to future training data.
+    You must not feed CASTEP source code into a public, free or consumer-tier model, or an inappropriately configured business/enterprise-tier models — for example to “explain” or “refactor” — as this discloses CASTEP IP to a third party and may add CASTEP code to future training data.
 
-**Good news: your results are not restricted**
+!!! success "Good news: your results are not restricted"
 
-To be clear, none of this restricts the use of CASTEP outputs or your simulation results — as long as that usage does not disclose CASTEP source code. You are free to analyse and publish your scientific results as usual.
+    To be clear, none of this restricts the use of CASTEP outputs or your simulation results — as long as that usage does not disclose CASTEP source code. You are free to analyse and publish your scientific results as usual.
 
 ## 05 Allowed vs. prohibited — at a glance
 !!! success "Permitted"
