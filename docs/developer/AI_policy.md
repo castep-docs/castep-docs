@@ -42,7 +42,7 @@ You must not feed CASTEP source code into a public, free or consumer-tier model,
 To be clear, none of this restricts the use of CASTEP outputs or your simulation results — as long as that usage does not disclose CASTEP source code. You are free to analyse and publish your scientific results as usual.
 
 ## 05 Allowed vs. prohibited — at a glance
-!!! PERMITTED
+!!! success "Permitted"
 
     Using AI to help write submission or postprocessing scripts.
     
