@@ -2,11 +2,11 @@
 
 ## Getting Started
 
-The documentation source is available publically at
+The documentation source is available publicly at
 https://github.com/castep-docs/castep-docs
 
 Clone the repo there with `git`, ensure that you have a valid install of
-[python3](https://www.python.org/downloads/) with working pip, then
+[Python 3](https://www.python.org/downloads/) with working pip, then
 run:
 
 ```sh
@@ -59,7 +59,13 @@ the functionality in question to give users an idea.
 When referencing CASTEP parameters within the documentation it is
 important that they are denoted as such by being in either fences:
 
+    ```castep_cell
+    like_this
     ```
+
+    or
+
+    ```castep_param
     like_this
     ```
 
@@ -86,10 +92,10 @@ The CASTEP Documentation uses BibTeX references in order to refer to
 papers. To use this, add the appropriate BibTeX formatted reference
 into the `refs.bib` in the root folder of the repository.
 
-To cite the reference in-text use:
+To cite the reference in-text use (without a space between `@` and citation):
 
 ```markdown
-[@cite-key]
+[@ cite-key]
 ```
 
 where `cite-key` is the cite key for the reference to import.
