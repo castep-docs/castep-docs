@@ -46,13 +46,13 @@ Two limits are absolute and apply regardless of the tool:
 
     Using AI to help write submission or post-processing scripts.
     
-    Asking AI to analyse or interpret CASTEP simulation outputs.
+    * Asking AI to analyse or interpret CASTEP simulation outputs.
 
-    Brainstorming methods, algorithms or workflow ideas in general terms.
+    * Brainstorming methods, algorithms or workflow ideas in general terms.
 
-    Code assistance, debugging, compilation, optimization and modifications using a self-hosted or business/enterprise tool with no-training settings enabled.
+    * Code assistance, debugging, compilation, optimization and modifications using a self-hosted or business/enterprise tool with no-training settings enabled.
 
-    Letting a model that already “knows” how to use CASTEP help you operate it
+    * Letting a model that already “knows” how to use CASTEP help you operate it
 
 !!! failure "Prohibited"
     * Pasting entire CASTEP source files or your modifications into a public or free model to “explain” or “refactor” them.
