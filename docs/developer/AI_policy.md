@@ -1,6 +1,6 @@
 # Using AI Tools with CASTEP
 
-*AI coding assistants have become part of everyday research. This policy explain how you can use them productively while keeping the CASTEP intellectual property (IP) safe. AI tools have a nasty habit of ingesting code and then using it as part of their training set. This constitutes a breach of the CASTEP license.*
+*AI coding assistants have become part of everyday research. This policy explains how you can use them productively while keeping the CASTEP intellectual property (IP) safe. AI tools have a nasty habit of ingesting code and then using it as part of their training set. This constitutes a breach of the CASTEP license.*
 
 
 ## 01 Why this matters
