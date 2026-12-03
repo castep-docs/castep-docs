@@ -24,7 +24,7 @@ You may use AI tools in connection with CASTEP for your own work provided you al
 
 * You do not submit CASTEP source code to any free-of-charge, consumer-tier or non-authenticated AI service that offers no commitment against training on your inputs.
 
-The practical test: **before sending anything related to CASTEP to an AI tool, ask: “Has this provider committed that my inputs will not be retained or used for training — and does the provider use those settings by default or have I switched those settings on?”.**
+The practical test: **before sending anything related to CASTEP to an AI tool, ask yourself: “Has this provider committed that my inputs will not be retained or used for training — and does the provider use those settings by default and have I switched those settings on?”.**
 
 ## 04 What you must never do
 Two limits are absolute and apply regardless of the tool:
