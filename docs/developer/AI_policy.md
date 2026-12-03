@@ -35,7 +35,7 @@ Two limits are absolute and apply regardless of the tool:
 
 !!! failure "No confidential code to public AI"
 
-    You must not feed CASTEP source code into a public, free or consumer-tier model, or an inappropriately configured business/enterprise-tier models — for example to “explain” or “refactor” — as this discloses CASTEP IP to a third party and may add CASTEP code to future training data.
+    You must not feed CASTEP source code into a public, free or consumer-tier model, or an inappropriately configured business/enterprise-tier model — for example to “explain” or “refactor” — as this discloses CASTEP IP to a third party and may add CASTEP code to future training data.
 
 !!! success "Good news: your results are not restricted"
 
