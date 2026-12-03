@@ -54,7 +54,7 @@ To be clear, none of this restricts the use of CASTEP outputs or your simulation
 
     Letting a model that already “knows” how to use CASTEP help you operate it
 
-!!! PROHIBITED
+!!! failure "Prohibited"
     Pasting entire CASTEP source files or your modifications into a public or free model to “explain” or “refactor” them.
 
     Using CASTEP source code to train, fine-tune or build any AI model or a functional equivalent of CASTEP.
