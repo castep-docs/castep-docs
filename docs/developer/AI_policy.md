@@ -44,7 +44,7 @@ Two limits are absolute and apply regardless of the tool:
 ## 05 Allowed vs. prohibited — at a glance
 !!! success "Permitted"
 
-    Using AI to help write submission or postprocessing scripts.
+    Using AI to help write submission or post-processing scripts.
     
     Asking AI to analyse or interpret CASTEP simulation outputs.
 
