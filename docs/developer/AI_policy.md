@@ -64,10 +64,10 @@ Two limits are absolute and apply regardless of the tool:
 *There is a difference between an AI knowing how to use CASTEP — which is helpful — and an AI possessing the CASTEP source code, which is not permitted.*
 
 ## 06 If something goes wrong
-⚠ **Reporting a confidentiality incident**
+!!! warning "Reporting a confidentiality incident"
 
-If you become aware that CASTEP IP may have been disclosed to an AI tool in a way that conflicts with your obligations, please stop the relevant use immediately, notify us without undue delay, and take reasonable steps to contain and mitigate the situation. An inadvertent, minor lapse that you remedy promptly is viewed very differently from a sustained problem.
+    If you become aware that CASTEP IP may have been disclosed to an AI tool in a way that conflicts with your obligations, please stop the relevant use immediately, notify us without undue delay, and take reasonable steps to contain and mitigate the situation. An inadvertent, minor lapse that you remedy promptly is viewed very differently from a sustained problem.
 
-We may, on reasonable request, ask you to confirm which AI tool you use with CASTEP and how it is configured — including its data-retention, confidentiality and no-training settings, and the identity of the provider, to the extent known to you. Keeping a brief note of the tools and settings you use makes this straightforward.
+    We may, on reasonable request, ask you to confirm which AI tool you use with CASTEP and how it is configured — including its data-retention, confidentiality and no-training settings, and the identity of the provider, to the extent known to you. Keeping a brief note of the tools and settings you use makes this straightforward.
 
-These guidelines are provided for general orientation only. They reflect the confidentiality and third-party-access obligations that apply under the CASTEP License Agreement, but they do not amend it and do not constitute legal advice. In the event of any inconsistency, the terms of your License Agreement prevail.
+    These guidelines are provided for general orientation only. They reflect the confidentiality and third-party-access obligations that apply under the CASTEP License Agreement, but they do not amend it and do not constitute legal advice. In the event of any inconsistency, the terms of your License Agreement prevail.
