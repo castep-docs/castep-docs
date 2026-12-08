@@ -57,4 +57,4 @@ md_eqm_t      : 1 ps
 uses the Berendsen thermostat for 1 picosecond of simulation time, before switching to a Langevin thermostat. Similarly to how the ion relaxation time can be controlled with `md_ion_t` and cell relaxation time with `md_cell_t`, `md_eqm_ion_t` and `md_eqm_cell_t` control this independently within the equilibration phase.
 
 ### Geomopt
-Another way to minimise the time spent equilibrating a system is to ensure the starting structure is the ground state structure.
+Another way to minimise the time spent equilibrating a system is to ensure the starting structure is the ground state structure. Running a geometry optimisation *before* running an MD simulation ensures that there isn't too much excess potential energy from a non-optimal structure.
