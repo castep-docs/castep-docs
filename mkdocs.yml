@@ -138,6 +138,8 @@ nav:
       - 'GA':
         - 'Silicon': 'tutorials/GA/Silicon.md'
         - 'Introduction': 'tutorials/GA/Introduction.md'
+      - 'Molecular Dynamics':
+        - 'Equilibration': 'tutorials/MD/Equilibration.md'
       - 'Tools':
         - 'Elastic Constants': 'tutorials/Tools/elastic_constants.md'
    - 'Developer':
