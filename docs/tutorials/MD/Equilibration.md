@@ -21,21 +21,29 @@ When equilibrating the pressure of an MD simulation, typically we equilibrate th
 
 ### Root mean square fluctuations
 Whilst ensuring the temperature and pressure of the system are correct is a necessary condition for equilibration, it is not always sufficient. If the initial positions of the atoms are a long way from their equilibrium position, the system may reach an equilibrated *temperature* while not being an equilibrium structure. Computing the root-mean-square fluctuation in the positions of the atoms shows when the atoms reach their equilibrium.
-<!-- TODO: equation -->
-![Fig3. ]()
+
+$$
+\text{RMSF}_i = \sqrt{\langle(\vec x_i-\langle\vec x_i\rangle)\rangle}
+$$
+![Fig3. ](../../img/MD/md_rmsf_equ.png)
 <figure fig3>
-	<figcaption>Fig 3. </figcaption>
+	<figcaption>Fig 3. Root-mean-square fluctuations of an atom during temperature equilibration. Initially, the deviation from the equilibrium position is quite large, but after ~500 steps the RMSF stabilises.</figcaption>
 </figure>
 
+The specific value of RMSF depends on the system and the temperature of the simulation - higher temperatures will generally have larger fluctuations, so checking that the RMSF has stabilised is more important than it reaching a set value.
+
 !!! note
-	For systems of fluids where atoms don't have an equilibrium position, checking the RMSF to determine equilibrium is counterproductive. <!-- TODO: what should you do instead? -->
+	For systems of fluids where atoms don't have an equilibrium position, checking the RMSF to determine equilibrium is counterproductive. Here, ensuring the atomic motion is decorrelated from the initial conditions is more important for useful production data.
 
 ### Energy drift
-Another important property to check is that of conserved energy drift. For an ideal integrator where time reversal symmetry is fully preserved, the conserved energy for any ensemble would not drift. Numerical integrators do *not* perfectly preserve time reversal symmetry, and thus there can be a small amount of drift in the conserved energy. Ensuring that this drift is sufficiently small is key for a stable MD simulation. 10 meV/atom/ps is a sensible upper limit for energy drift, although the smaller the better. To reduce energy drift, reduce the timestep of the simulation.
+Another important property to check is that of conserved energy drift. For an ideal integrator where time reversal symmetry is fully preserved, the conserved energy for any ensemble would not drift. Numerical integrators do *not* perfectly preserve time reversal symmetry, and thus there can be a small amount of drift in the conserved energy. Ensuring that this drift is sufficiently small is key for a stable MD simulation. 10 meV/atom/ps is a sensible upper limit for energy drift, although the smaller the better. To reduce energy drift, reduce the timestep of the simulation. Figure 4 shows two simulations done on an identical system; one with a timestep of 1 fs and one with a timestep of 10 fs. Both are numerically stable, but the shorter timestep shows much less drift in the conserved energy.
+
+![Fig4. ](../../img/MD/md_energy_equ.png)
+<figure fig4>
+	<figcaption>Fig 4. Drift in conserved energy for a system with a timestep of 1 fs (dark blue) and 10 fs (light blue). Both equilibrate to within 5 meV/ps/atom of energy drift, but the simulation with dt=1 fs is more stable.</figcaption>
+</figure>
 
 ## Speeding up equilibration
-### NVT -> NPT
-When equilibrating both pressure and temperature, it is recommended to equilibrate just the temperature first (within the NVT ensemble) and then equilibrate the pressure and the temperature within NPT.
 ### Berendsen thermostat
 <!-- TODO: citations probably -->
 Within CASTEP there is a thermostat specifically designed for quickly equilibrating a systems temperature: the Berendsen thermostat. The Berendsen thermostat should not be used for "production" calculations, as it does not sample the ensemble correctly; but it can be used just at the beginning of a calculation to equilibrate before switching to either a Langevin or Nose-Hoover chain thermosat.
