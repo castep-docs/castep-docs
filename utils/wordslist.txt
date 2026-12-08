@@ -106,6 +106,7 @@ Fermionic
 Fock/M
 fortran
 FoxXML
+fs
 functional/S
 FWHM
 G06
@@ -122,6 +123,7 @@ Gironcoli/M
 GitHub/M
 GitLab/M
 GNUplot
+GPa
 graphene
 Grimme/M
 H20
