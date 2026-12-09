@@ -30,7 +30,7 @@ jobs:
       - name: Install dependencies
         run: |
           python -m pip install --upgrade pip setuptools
-          python -m pip install pyspelling
+          python -m pip install --group spellcheck
 
       - name: Install hunspell
         run: |

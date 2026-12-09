@@ -1,0 +1,25 @@
+[build-system]
+requires = ["setuptools >= 61.0.0"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "castep-docs"
+version = "0.1"
+requires-python = ">= 3.12"
+dependencies = [
+    "mkdocs==1.6.1",
+    "mkdocs-material==9.8.2",
+    "mkdocs-bibtex==4.4.0",
+    "castep_pygments @ git+https://github.com/oerc0122/castep_pygments.git",
+]
+
+# Dummy namespace
+[tool.setuptools.packages.find]
+where = []
+include = []
+
+[dependency-groups]
+dev = [
+  {include-group="spellcheck"}
+]
+spellcheck = ["pyspelling"]

@@ -10,7 +10,7 @@ Clone the repo there with `git`, ensure that you have a valid install of
 run:
 
 ```sh
-pip install -r requirements.txt
+pip install --group dev --only-deps .
 ```
 in the root of the cloned repository and you are ready.
 
