@@ -142,6 +142,9 @@ nav:
         - 'Equilibration': 'tutorials/MD/Equilibration.md'
       - 'Tools':
         - 'Elastic Constants': 'tutorials/Tools/elastic_constants.md'
+      - 'Phonons':
+        - 'Vibrational Spectra': 'tutorials/Phonons/Phonons_Vibrational_Spectra.md'
+        - 'Phonon Dispersion and DOS': 'tutorials/Phonons/Phonon_Dispersion_and_DOS.md'
    - 'Developer':
       - 'Using AI tools with CASTEP': 'developer/AI_policy.md'
       - 'Using Devel Codes': 'developer/using_devel_codes.md'
