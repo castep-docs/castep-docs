@@ -18,7 +18,7 @@ obtained by using the `--help` option.
 
 For this exercise we will use rutile - titanium dioxide. Below are
 example `.cell` and `.param` files to start from. It is assumed that
-the scripts `generate_strain.py` and `elastics.py` are in your PATH
+the scripts `generate_strain.py` and `elastics.py` are in your `PATH`
 and that python is installed.
 
 ```castep_cell

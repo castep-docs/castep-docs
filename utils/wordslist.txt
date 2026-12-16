@@ -348,3 +348,6 @@ centrosymmetric
 Poisson
 Vanderbilt
 Brillouin
+wurtzite
+CBM
+VBM

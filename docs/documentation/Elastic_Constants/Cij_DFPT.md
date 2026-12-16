@@ -44,24 +44,51 @@ By default the calculation gives the relaxed-ion elastic constants, the internal
 
 ### Keywords
 
-| Keyword | Default | Description |
-|---------|---------|-------------|
-| `elastic_method` | `linearresponse` | `linearresponse` (or `dfpt`) or `finitedisplacement`. |
-| `elastic_calc_elastic_ion_corr` | `true` | Add the relaxed-ion correction to the elastic constants. Requires `internal_strain_force_response`. |
-| `internal_strain_force_response` | `true` | Calculate the internal strain (the change in the forces with strain). |
-| `internal_strain_sum_rule` | `true` | Enforce the sum rule that the internal strain sums to zero over the atoms. |
-| `elastic_calc_piezo` | `true` | Calculate the piezoelectric constants. Skipped if they are zero by symmetry. |
-| `elastic_calc_piezo_ion_corr` | `true` | Add the relaxed-ion correction to the piezoelectric constants (needs the Born effective charges). |
-| `elastic_calc_deformation_pot` | `false` | Calculate the strain derivatives of the band energies. See [Deformation potentials](deformation_potentials.md). |
-| `elastic_energy_tol` | `1e-5 eV` | Convergence tolerance on the second derivatives of the energy in the linear response calculation. |
-| `elastic_dfpt_method` | `allbands` if `fix_occupancy : true`, otherwise `dm` | Solver for the linear response equations: `allbands` (variational) or `dm` (density mixing / Green's function). |
-| `elastic_max_cycles` | `50` | Maximum number of iterations for each strain in the linear response calculation. |
-| `elastic_convergence_win` | `2` (`allbands`), `3` (`dm`) | Number of iterations over which `elastic_energy_tol` must be satisfied. |
-| `elastic_max_cg_steps` | `0` | Maximum number of conjugate gradient steps before a steepest descent reset (`allbands` solver). |
-| `elastic_ignore_molec_modes` | `crystal` | Number of lowest modes to leave out of the relaxed-ion correction: 3 (`crystal`), 5 (`linear_molecule`) or 6 (`molecule`). |
-| `elastic_finite_strain` | `0.001` | Strain amplitude for the finite displacement method. |
+| Keyword | Level | Default | Suggested | Description |
+|---------|-------|---------|-----------|-------------|
+| `elastic_method` | Basic | `linearresponse` | `linearresponse`; `finitedisplacement` only for features linear response does not support (see [Limitations](#limitations)) | `linearresponse` (or `dfpt`) or `finitedisplacement`. |
+| `elastic_calc_elastic_ion_corr` | Basic | `true` | `true` | Add the relaxed-ion correction to the elastic constants. Requires `internal_strain_force_response`. |
+| `internal_strain_force_response` | Basic | `true` | `true` | Calculate the internal strain (the change in the forces with strain). |
+| `internal_strain_sum_rule` | Basic | `true` | `true` | Enforce the sum rule that the internal strain sums to zero over the atoms. |
+| `elastic_calc_piezo` | Basic | `true` | `true` for non-centrosymmetric insulators, otherwise `false` | Calculate the piezoelectric constants. Skipped if they are zero by symmetry. |
+| `elastic_calc_piezo_ion_corr` | Basic | `true` | `true` whenever `elastic_calc_piezo : true` | Add the relaxed-ion correction to the piezoelectric constants (needs the Born effective charges). |
+| `elastic_calc_deformation_pot` | Basic | `false` | `true` only when deformation potentials are wanted | Calculate the strain derivatives of the band energies. See [Deformation potentials](deformation_potentials.md). |
+| `elastic_energy_tol` | Basic | `1e-5 eV` | Default. An error $\delta$ in eV gives an error of about $160\,\delta/\Omega_0$ GPa in $C_{ij}$, with $\Omega_0$ in Å$^3$ | Convergence tolerance on the second derivatives of the energy in the linear response calculation. |
+| `elastic_dfpt_method` | Intermediate | `allbands` if `fix_occupancy : true`, otherwise `dm` | Default | Solver for the linear response equations: `allbands` (variational) or `dm` (density mixing / Green's function). |
+| `elastic_max_cycles` | Intermediate | `50` | Default; increase if a strain does not converge | Maximum number of iterations for each strain in the linear response calculation. |
+| `elastic_convergence_win` | Intermediate | `2` (`allbands`), `3` (`dm`) | Default | Number of iterations over which `elastic_energy_tol` must be satisfied. |
+| `elastic_max_cg_steps` | Intermediate | `0` | Default | Maximum number of conjugate gradient steps before a steepest descent reset (`allbands` solver). |
+| `elastic_ignore_molec_modes` | Intermediate | `crystal` | `crystal` for periodic solids; `molecule` or `linear_molecule` for a molecule in a box | Number of lowest modes to leave out of the relaxed-ion correction: 3 (`crystal`), 5 (`linear_molecule`) or 6 (`molecule`). |
+| `elastic_finite_strain` | Basic | `0.001` | `0.001` to `0.003`; larger strains suffer from anharmonicity, smaller ones from SCF noise | Strain amplitude for the finite displacement method. |
 
-See the [parameter keyword list](../Input_Files/param_keywords.md) for full descriptions.
+The level is the one CASTEP reports for the keyword with `castep -h <keyword>`: Basic keywords are the ones most users will need, Intermediate keywords control the details of the solver, and Expert keywords should rarely need to be changed. See the [parameter keyword list](../Input_Files/param_keywords.md) for full descriptions.
+
+### General linear response parameters
+
+The elastic task shares several settings with the other linear response tasks (phonons and electric field response). The defaults are usually fine, but if the elastic constants converge slowly, or the strain derivatives of the band energies are noisy, these are the ones to check.
+
+| Keyword | Level | Default | Suggested | Description |
+|---------|-------|---------|-----------|-------------|
+| `elec_energy_tol` | Basic | tightened automatically for `task : elastic` (to about `2e-10 eV` per atom, from the phonon and electric field tolerances) | Default (set automatically); if you set it, use at most `1e-9 eV` | Convergence of the ground-state SCF. The linear response starts from the ground state, so an under-converged ground state limits the accuracy of everything that follows. |
+| `elec_eigenvalue_tol` | Basic | `1e-6 eV` | Default | Convergence of the ground-state eigenvalues. |
+| `nonscf_eigenvalue_tol` | Expert | `1e-9 eV` for `task : elastic` | Default; at most `elec_eigenvalue_tol` | Convergence of the bands in the non-self-consistent calculations: the tight re-convergence of the ground-state wavefunctions before the linear response, and the spectral k-point bands used for deformation potentials. |
+| `nonscf_max_iter` | Intermediate | `240` | Default | Maximum number of iterations in the non-self-consistent calculations. |
+| `nonscf_max_steps_per_iter` | Intermediate | `5` | Default | Maximum number of minimisation steps per band in each non-self-consistent iteration. |
+| `dfpt_residual_norm` | Expert | `3.675e-14` | Default | Tolerance on the norm of the residual of each first-order band in the Sternheimer solver, which is used by the `dm` solver and to calculate the derivatives of the wavefunctions with respect to $\mathbf{k}$. |
+| `dfpt_max_steps` | Expert | `250` | Default | Maximum number of steps in the Sternheimer solver. |
+| `phonon_preconditioner` | Basic | `tpa` | Default | Preconditioner for all linear response calculations, including strain. |
+| `phonon_energy_tol` | Basic | `1e-5 eV/Å²` | Same as or tighter than the default; tighten to `1e-6 eV/Å²` if there are soft optical modes, since the relaxed-ion corrections divide by the squared mode frequencies | Convergence of the Γ-point phonon calculation used in the relaxed-ion corrections. |
+| `phonon_max_cycles` | Intermediate | `50` | Default | Maximum number of iterations for each atomic displacement. |
+| `phonon_convergence_win` | Intermediate | `2` (`allbands`), `3` (`dm`) | Default | Number of iterations over which `phonon_energy_tol` must be satisfied. |
+| `phonon_dfpt_method` | Intermediate | `allbands` if `fix_occupancy : true`, otherwise `dm` | Same as `elastic_dfpt_method` | Solver for the atomic displacement perturbations. |
+| `phonon_sum_rule_method` | Intermediate | `none` | `none`, since `elastic_ignore_molec_modes` already removes the acoustic modes | Method used to enforce the acoustic sum rule on the Γ-point force constants used in the relaxed-ion corrections. |
+| `calculate_born_charges` | Basic | `true` | `true` whenever `elastic_calc_piezo_ion_corr : true` | Calculate the Born effective charges, which the relaxed-ion piezoelectric constants need. |
+| `born_charge_sum_rule` | Basic | `true` | `true` | Enforce the charge neutrality sum rule on the Born effective charges. |
+| `efield_energy_tol` | Basic | `1e-5 Å³` | Default | Convergence of the electric field response used for the Born effective charges. |
+| `efield_max_cycles` | Intermediate | `50` | Default | Maximum number of iterations for each electric field direction. |
+| `efield_convergence_win` | Intermediate | `2` (`allbands`), `3` (`dm`) | Default | Number of iterations over which `efield_energy_tol` must be satisfied. |
+| `efield_dfpt_method` | Intermediate | `allbands` | Default | Solver for the electric field perturbations. |
+| `spectral_nbands` | Basic | `nbands` plus a few extra bands | Number of occupied bands plus the conduction bands of interest | Number of bands for which deformation potentials are calculated. Make sure it includes the conduction bands you are interested in. |
 
 ## Output
 
