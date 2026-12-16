@@ -1,5 +1,9 @@
 # Elastic constants with the Python scripts
 
+!!! note
+
+    This tutorial shows an alternative method. The recommended way to calculate elastic constants is the [elastic constants task](../../documentation/Elastic_Constants/Cij_DFPT.md), shown in the [diamond tutorial](../Elastic_Constants/diamond.md).
+
 Andrew Walker (building on work by Dan Wilson) provides some python
 scripts for calculating elastic constants using CASTEP, available from
 https://github.com/andreww/elastic-constants. The tool comes in two
