@@ -1,3 +1,9 @@
+# Elastic constants with the Python scripts
+
+!!! note
+
+    This tutorial shows an alternative method. The recommended way to calculate elastic constants is the [elastic constants task](../../documentation/Elastic_Constants/Cij_DFPT.md), shown in the [diamond tutorial](../Elastic_Constants/diamond.md).
+
 Andrew Walker (building on work by Dan Wilson) provides some python
 scripts for calculating elastic constants using CASTEP, available from
 https://github.com/andreww/elastic-constants. The tool comes in two
@@ -12,7 +18,7 @@ obtained by using the `--help` option.
 
 For this exercise we will use rutile - titanium dioxide. Below are
 example `.cell` and `.param` files to start from. It is assumed that
-the scripts `generate_strain.py` and `elastics.py` are in your PATH
+the scripts `generate_strain.py` and `elastics.py` are in your `PATH`
 and that python is installed.
 
 ```castep_cell

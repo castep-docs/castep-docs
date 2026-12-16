@@ -50,7 +50,7 @@ BEGIN Unfolded K-point Set
 END Unfolded K-point Set
 BEGIN dBand/dStrain    xx yy zz yz zx xy   ([ENERGY_UNIT])
 [N_BAND] [NUNFLD] [N_SPIN]
-[BND_ID] [KPT_ID] [SPN_ID]     [ELASTIC_YY          ]    [ELASTIC_ZZ          ]    [ELASTIC_YZ          ]    [ELASTIC_ZX          ]    [ELASTIC_XY          ]
+[BND_ID] [KPT_ID] [SPN_ID]    [DBAND_XX      ]    [DBAND_YY      ]    [DBAND_ZZ      ]    [DBAND_YZ      ]    [DBAND_ZX      ]    [DBAND_XY      ]
 ...
 END dBand/dStrain
 }
