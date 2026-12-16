@@ -351,3 +351,9 @@ Brillouin
 wurtzite
 CBM
 VBM
+Wannier
+orthonormalisation
+eigenproblem
+diagonalisation
+subspace
+codebase

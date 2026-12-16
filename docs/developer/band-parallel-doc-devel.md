@@ -2,93 +2,114 @@
 
 ## Overview
 
-Band parallelism is a mode of parallelism within CASTEP that allows parallelism over the electron states, the bands. This is done by distributing the bands in a system among the parallel processes taking part in the calculation.
+Band parallelism is a mode of parallelism within CASTEP that distributes the electronic states (the bands) among the processes taking part in a calculation. It can be combined with the k-point and G-vector distributions.
 
-This page is intended as documentation to aid a develper implementing new code with band parallelism, or implementing band parallelism in existing code.
+This page is intended to help a developer write new code that works in band-parallel mode, or add band parallelism to existing code. It is not user documentation of the band-parallel mode.
 
-This is not intended as user documentation of the band parallelism mode, which will be provided elsewhere.
+It assumes some familiarity with the CASTEP codebase, in particular the `wave` module.
 
-There is a mild assumption that the reader is somewhat familiar with the CASTEP codebase prior to reading this page.
+## How to activate band parallelism
 
-## How to activate band parallelism mode
+Band parallelism is not chosen automatically in the way k-point and G-vector parallelism are. It can be requested in two ways.
 
-The activation of the band parallelism mode is not done by default like k-point and g-vector parallelism, but can be done in two ways by using:
+1. The `data_distribution` keyword in the `.param` file:
 
-1. `data_distribution` keyword. This can be set in the param file to `band` which will force the calculation to only use band parallelism.
-
-    ```
-    data_distribution  :  band
+    ```castep_param
+    data_distribution : band
     ```
 
-2. Developer code. The `PARALLEL` section can be added to the `devel_code` block in the `.param` file. This can be used to directly specify the desired parallel distribution, this is done as follows:
+    `BAND` uses band parallelism only: the k-point and G-vector groups have one process each and the band group has as many processes as possible (up to the number of bands). `MIXED` combines k-point and G-vector parallelism, and also band parallelism if a band-group size has been requested with the devel code below. `KPOINT` and `GVECTOR` never use band parallelism, and `DEFAULT` only uses it when a band-group size has been requested and the code falls back to a mixed distribution.
 
-    ```
+2. The `PARALLEL` devel code, which requests the size of each group directly:
+
+    ```castep_param
     %block devel_code
-    PARALLEL:bands=2;kpoint=2;gvector=1:ENDPARALLEL
+    PARALLEL: bands=2 kpoint=2 gvector=1 :ENDPARALLEL
     %endblock devel_code
     ```
 
-    Care has to be taken with this method as if the calculation later redistributes the parallelism this specification may be ignored. This may also be ignored if done as a continuation which, as of May 2025, is an outstanding bug.
+    The keys `bands`, `kpoints` and `gvectors` (singular forms are accepted too) are case insensitive. Separate them with spaces: other separators are accepted by the parser, but a separator directly after a number is not read reliably by all compilers. The product of the group sizes may not exceed the number of processes; any k-point or G-vector size that is left out is chosen to use the remaining processes.
 
-## Band Distribution
+    Care is needed with this method: some later stages of a calculation choose their own distribution and ignore the request, for example the spectral and Wannier tasks (which read the separate `SPEC_PARA` block) and parts of the DFPT code. On a continuation run the devel code is read back from the checkpoint file, so a `PARALLEL` block in the new `.param` file is not used. At the time of writing this is an outstanding bug.
 
-Consider a system with N bands, in band serial, the bands are ordered in the `wavefunction` type from the lowest energy first to the highest energy last. The band with index 1 has the lowest eigenvalue, the band with index N has the highest eigenvalue. The indices of the bands in band serial mode are the "global band indices". The global band indices remain the same in band parallel, with each process in the band group having a local subset of the global bands.
+## Band distribution
 
-When in band parallel, the bands are distributed and each band has a local index. Bands are currently distributed in a round-robin fashion. This means the when there are M processes per band group, the first process in the band group will have bands with the global index of 1, M+1, 2M+1, etc which will have "local band indices" of 1, 2, 3, etc. The second process will have bands with global index of 2, M+2, 2M+2, etc.
+Consider a system with N bands. In band-serial mode the bands are stored in the `wavefunction` type from the lowest eigenvalue first (band 1) to the highest last (band N). These are the *global band indices*. They are the same in band-parallel mode, where each process in a band group holds a subset of them, numbered by *local band indices*.
 
-The choice of round-robin means that the bands around the Fermi level, which take longer to converge, are more evenly distributed among the parallel processes. However, were there a reason to change this choice of distribution in the future, a developer can future proof their code by using the functions `wave_local_to_global` and `wave_global_to_local` to which takes a wavefunction or slice and the local or global band index, and returns corresponding global or local index.
+Bands are distributed round-robin. With M processes in a band group, the first process holds global bands 1, M+1, 2M+1, ... as local bands 1, 2, 3, ...; the second holds global bands 2, M+2, 2M+2, ...; and so on. Round-robin means that the bands near the Fermi level, which take longest to converge, are spread evenly over the processes.
+
+Do not rely on this pattern in new code. Use the generic functions `wave_local_to_global` and `wave_global_to_local`, which take a wavefunction or a slice and a band index and return the corresponding global or local index (`wave_global_to_local` returns -1 if the band is not held on this process). `wave_global_to_node` gives the process in the band group that holds a given global band.
 
 ### Padding with extra bands
 
-One current quirk of the band parallelism implementation is that each process in the band group has to have the exact same number of bands. This means that if the number of bands in the system is not divisible by the number processes per band group, extra bands are added to the system to make the total number of bands in the system divisible by the number of processes in each band group.
+Each process in a band group normally holds the same number of bands. If the number of bands is not divisible by the size of the band group, the total number of bands is rounded up to the next multiple when the parallel distribution is set up. If no `metals_method` was requested, the calculation is switched to EDFT with a single occupancy cycle so that the extra bands are handled correctly. The band count, and so the results, can therefore differ slightly from a band-serial run.
+
+The `UNEVEN_BANDS` devel code turns this rounding off, and the distribution routines support uneven band counts. This is not yet supported throughout the code.
 
 ### Wavefunction type
 
-The wavefuntion type is straight forward in that the wavefunction type is ALWAYS distributed in band parallel, in much the same way as it is always distributed over k-points.
+The `wavefunction` type is *always* distributed over bands in band-parallel mode, in the same way that it is always distributed over k-points.
 
-When allocating a wavefunction type the number of bands in the wavefunctions must be passed into ... . When running in band parallel mode the number of local bands on each process is the total number of global bands divided by the number of process in the band group.
+When allocating a wavefunction, pass the *global* number of bands. After allocation, the number of bands held locally for each k-point and spin is in `wvfn%nbands(nk,ns)`, the largest local count in `wvfn%nbands_max`, and the global count in `wvfn%total_nbands`.
 
 ### Wave slice type
 
-The wavefunction slice type is slighty more involved.
+A slice (`wave_slice`) is not distributed over bands unless you ask for it. `wave_allocate_slice` has an optional logical argument `distributed`. When it is true and band parallelism is active, the slice's bands are distributed in the same round-robin pattern as a wavefunction. Pass the *global* number of bands in the slice in both cases.
 
-The difference in allocate
+Whether a slice should be distributed depends on how it is used. A slice that holds a subset of the bands of a distributed wavefunction, and takes part in any of the band-band operations below, should be distributed. A work slice that only ever holds local data does not need to be.
 
-## Operations requiring band-band Communications
+## Operations requiring band-band communication
 
-There will be the usual reduction of properties which are summed over bands such as energies, densities, etc, which should be fairly obvious to implement.
+Quantities summed over bands, such as energies and densities, need a reduction over the band group (`comms_reduce_bnd`). These are straightforward to add.
 
-Beyond these straightforward operatirons, there are a few operations which require band-band communication.
+Beyond these, some operations need data from bands held on other processes. The `wave` module routines for them already handle band parallelism, and should be used rather than new communication code.
 
-1. Outer products between two slices. Outer products are computed using `wave_dot_all` or `wave_dot_all_lower`, currently only `wave_dot_all` works in band parallel.
-   In band serial, the overlap matrix is returned as a 2D array of MxN elements for a pair of slices with M and N bands in total.
-   In band parallel, to perform an outer product between two slices both slices must be distributed, 
+1. **Overlaps (outer products) between two sets of bands.** `wave_dot_all` works in band-parallel mode. The result has one row for each *local* band of the first argument and one column for each *global* band of the second argument, so each process holds a block of rows of the full overlap matrix. Distributing the second argument and not the first is not supported and aborts.
 
-2. Rotation / transformation.
+    `wave_dot_lower` (lower triangle only) does not do any band communication for whole wavefunctions, and should not be used in band-parallel code without checking it.
 
-3. Orthogonalisation -  .
+2. **Rotations and transformations.** `wave_rotate` calls `wave_transform` in band-parallel mode. This passes blocks of coefficients around the band group with asynchronous, double-buffered sends and receives, overlapping the communication with the matrix products for the blocks already received. `wave_rotate_wv_ks_wv_ks` is not implemented for band parallelism and aborts.
 
-!!!note
+3. **Orthonormalisation.** The overlap matrix is built with band-group reductions and factorised on every process. The result from the band-group master is then broadcast, so that every process applies the same transformation.
 
-    When performing orthognonalisation in an iterative loop, it is paramount that the processes in the same band group do the exact same number of iterations and calls to the orthogonalisation routines. This may seem obvious, however, due to the use of asyncronous communications in the rotation/transformation stage, this can be difficult to debug when not done correctly.
+!!! note
+
+    All of these are collective over the band group: every process in a band group must make the same calls, the same number of times. This matters in iterative loops. If the processes in a band group could do a different number of iterations (for example because each tests convergence on its own bands), reduce the convergence test over the band group first. Because the rotations use asynchronous communication, mismatched calls show up as hangs or wrong results well after the cause, and are hard to debug.
 
 ### Slices with a single band
 
-In several places throughout the code, instances of the removed band type have been replaced by slices with a single band. This can cause issues when attempting to enable band parallelism for that section of code. If the slice is used in any operations which require band-band communications, see above, it should be allocated with `num_in_bnd_group` bands and with the `distributed` flag set to true. This should allow this slice to be used in band parallel manner, e.g. in a orthogonalisation routine.
+The old single-band type was removed, and in several places the code that used it now uses slices with a single band. This causes problems when band parallelism is added to that code. If such a slice takes part in any of the band-band operations above, allocate it with `num_in_bnd_group` bands and with `distributed` set to true, so that each process holds one band. It can then be used in, for example, an orthonormalisation.
 
-Provided the slice is not used for any operations which requres band-band communications, a slice can be allocated of with 1 band and used without issue.
+A slice that is not used for any band-band operation can be allocated with one band and used without problems.
 
-## Reproducability
+## Reproducibility
 
-## General rules of thumb / tips
+Results in band-parallel mode agree with band-serial results to within the convergence tolerances, but not bit for bit, and they can change with the number of processes in the band group. The main reasons are:
 
-Here are some general principles to consider when developing band-parallel code that are likely applicable at other times.
+- Reductions over the band group are MPI all-reduce operations, whose summation order depends on the MPI library and the number of processes.
+- Padding the number of bands (see above) changes the calculation slightly.
+- Small dense-matrix operations, such as the subspace diagonalisation and the factorisation in orthonormalisation, are done on every process and the band-group master's result is then broadcast. This keeps the processes consistent with each other, which is essential (see the note above), but it does not make the result independent of the process layout.
+- Some band-serial steps are skipped in band-parallel mode, for example reordering the eigenvalues and some optimisation of the empty bands.
 
-- Operations which manipulate `wave%coeffs` should, in general, be contained to the wave module or at the very least a Fundamental module.
-- If you find yourself writing communications passing coefficients of different bands around, espicially outside of `wave.f90`, it is likely that you should be making a call to exisiting wave routines that handle this for you e.g. `wave_rotate`.
-- Most operations for manipulating wavefunction types in `wave.f90` have been coded for band parallel, however there are a few which are not.
-- The calculation of the ground state is fully band-parallel, there are many examples of exisiting band parallel code in these parts of the calculation that can be used as templates for new code.
+When testing new band-parallel code, compare against a band-serial run with the same (padded) number of bands, and check more than one band-group size.
 
-## GPU specific tips
+## Features not available in band parallel
 
-- Don't make explicit BLAS calls to `zgemm`, `dgemm` etc, use the `algor` module.
+The calculation of the ground state is fully band parallel. At the time of writing, the following abort in band-parallel mode:
+
+- the excited-state scissors operator;
+- `wave_diagonalise_slice` with an overlap matrix (the generalised eigenproblem);
+- `wave_rotate_wv_ks_wv_ks`;
+- the `castep2wannier90` tool.
+
+## General rules of thumb
+
+- Operations that manipulate `wave%coeffs` directly should, as a rule, be kept in the `wave` module, or at least in a Fundamental module.
+- If you find yourself writing communication that passes the coefficients of different bands between processes, especially outside `wave.f90`, there is probably an existing `wave` routine that does it for you, such as `wave_rotate`.
+- Most `wave` routines that manipulate wavefunctions support band parallelism, but not all of them. Check before using one in new band-parallel code.
+- The ground-state code is fully band parallel and has many examples that can be used as templates for new code.
+- Test with a number of bands that is not a multiple of the band-group size, so that the padding is exercised.
+
+## GPU-specific tips
+
+- Do not call BLAS routines such as `zgemm` or `dgemm` directly. Use the `algor` wrappers (for example `algor_matmul`), which use the GPU when it is enabled for that operation and the CPU library otherwise.

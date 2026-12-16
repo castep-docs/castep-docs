@@ -155,6 +155,7 @@ nav:
       - 'Using AI tools with CASTEP': 'developer/AI_policy.md'
       - 'Using Devel Codes': 'developer/using_devel_codes.md'
       - 'Using trace': 'developer/using_trace.md'
+      - 'Band parallelism': 'developer/band-parallel-doc-devel.md'
       - 'Adding empirical potentials': 'developer/adding_pair_pots.md'
       - 'Build System': 'developer/build-system.md'
       - 'Style Guide': 'developer/style_guide.md'
