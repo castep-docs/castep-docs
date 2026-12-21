@@ -18,6 +18,8 @@ where the bars denote frozen-ion quantities, $\Lambda_j$ is the internal strain 
 
 With `elastic_method : finitedisplacement`, CASTEP instead applies small positive and negative strains to the cell, calculates the ground state of each strained structure, and differentiates the stress (and the forces and polarisation) numerically with a five-point formula. The strain amplitude is set by `elastic_finite_strain`. The relaxed-ion constants are obtained in the same way as above, with the $\Gamma$-point force constants also calculated by finite displacements.
 
+If [deformation potentials](deformation_potentials.md) are requested, they are also obtained by finite differences from the same strained structures.
+
 This method is slower, but works with any functionality that gives stresses, so it can be used where the linear response method is not available (see [Limitations](#limitations)).
 
 The finite displacement method differs from the [Python scripts](Python_scripts.md) and Materials Studio approaches, which relax the atoms in each strained structure with a fixed-cell geometry optimisation, so that no phonon calculation is needed for the relaxed-ion constants.
@@ -58,7 +60,7 @@ By default the calculation gives the relaxed-ion elastic constants, the internal
 | `elastic_max_cycles` | Intermediate | `50` | Default; increase if a strain does not converge | Maximum number of iterations for each strain in the linear response calculation. |
 | `elastic_convergence_win` | Intermediate | `2` (`allbands`), `3` (`dm`) | Default | Number of iterations over which `elastic_energy_tol` must be satisfied. |
 | `elastic_max_cg_steps` | Intermediate | `0` | Default | Maximum number of conjugate gradient steps before a steepest descent reset (`allbands` solver). |
-| `elastic_ignore_molec_modes` | Intermediate | `crystal` | `crystal` for periodic solids; `molecule` or `linear_molecule` for a molecule in a box | Number of lowest modes to leave out of the relaxed-ion correction: 3 (`crystal`), 5 (`linear_molecule`) or 6 (`molecule`). |
+| `elastic_ignore_molec_modes` | Intermediate | `efield_ignore_molec_modes` if only that is set, otherwise `crystal` | `crystal` for periodic solids; `molecule` or `linear_molecule` for a molecule in a box | Modes to leave out of the relaxed-ion corrections to the elastic constants and piezoelectric tensor: the 3 translations (`crystal`), plus 2 (`linear_molecule`) or 3 (`molecule`) rigid rotations. The modes are identified from their eigenvectors, not taken as the lowest modes. If only one of `elastic_ignore_molec_modes` and `efield_ignore_molec_modes` is set, it applies to both. |
 | `elastic_finite_strain` | Basic | `0.001` | `0.001` to `0.003`; larger strains suffer from anharmonicity, smaller ones from SCF noise | Strain amplitude for the finite displacement method. |
 
 The level is the one CASTEP reports for the keyword with `castep -h <keyword>`: Basic keywords are the ones most users will need, Intermediate keywords control the details of the solver, and Expert keywords should rarely need to be changed. See the [parameter keyword list](../Input_Files/param_keywords.md) for full descriptions.
@@ -100,6 +102,7 @@ The results are written to the `.castep` file and the [`.elastic`](../../file-fo
 * derived properties: Young's moduli, Poisson's ratios, the Voigt, Reuss and Hill averages of the bulk and shear moduli, and the speeds of sound (along the Cartesian axes, and averaged assuming an isotropic material);
 * the internal strain (`Force-corrected internal strain tensor`), in eV/Å per unit strain;
 * if calculated, the proper and improper piezoelectric constants, frozen-ion and relaxed-ion, in C/m^2^.
+* if deformation potentials are calculated, a summary of the deformation potentials of the band edges and the band gap (see [Deformation potentials](deformation_potentials.md#output)).
 
 With `iprint : 2` or higher, the stress-strain coefficients of Wallace and the plain second derivatives of the energy are also printed; these are the same as the thermodynamic elastic constants when the reference stress is zero.
 

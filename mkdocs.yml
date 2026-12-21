@@ -136,6 +136,7 @@ nav:
         - 'Diamond': 'tutorials/Elastic_Constants/diamond.md'
         - 'Wurtzite AlN': 'tutorials/Elastic_Constants/AlN.md'
         - 'Deformation Potentials': 'tutorials/Elastic_Constants/deformation_potentials.md'
+        - 'Deformation Potentials by Finite Displacement': 'tutorials/Elastic_Constants/deformation_potentials_fd.md'
       - 'NMR Shielding':
         - 'Example 1 - Ethanol': 'tutorials/NMR/Example_1_-Ethanol.md'
         - 'Example 2 - Diamond': 'tutorials/NMR/Example_2_-Diamond.md'

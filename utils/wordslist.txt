@@ -351,3 +351,10 @@ Brillouin
 wurtzite
 CBM
 VBM
+3d
+3p
+3s
+MnO
+antiferromagnetically
+spinor
+spinors

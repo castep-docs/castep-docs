@@ -30,7 +30,11 @@ CASTEP gives the derivative of every band energy at every k-point with respect t
 
     $$ a_{\mathrm{gap}} = \frac{\partial E_g}{\partial \ln \Omega} = \frac{1}{3}\sum_{i=x,y,z}\left(\Xi^{c}_{ii} - \Xi^{v}_{ii}\right), $$
 
-    is the most commonly needed quantity. It gives the pressure coefficient of the gap, $\mathrm{d}E_g/\mathrm{d}P = -a_{\mathrm{gap}}/B$, where $B$ is the bulk modulus (also given by the elastic constants calculation). The same applies to any other energy difference, such as a direct gap or the separation of two conduction band valleys.
+    is the most commonly needed quantity. For a cubic crystal it gives the pressure coefficient of the gap, $\mathrm{d}E_g/\mathrm{d}P = -a_{\mathrm{gap}}/B$, where $B$ is the bulk modulus (also given by the elastic constants calculation). In general a hydrostatic pressure $P$ produces the strain $\varepsilon_i = -P\sum_{j=1}^{3} S_{ij}$, which is not isotropic and can include shears, so
+
+    $$ \frac{\mathrm{d}E_g}{\mathrm{d}P} = -\sum_{i=1}^{6}\left(\Xi^{c}_{i} - \Xi^{v}_{i}\right)\sum_{j=1}^{3} S_{ij}, $$
+
+    with $S_{ij}$ the compliance matrix and the derivatives in Voigt notation. CASTEP prints both $a_{\mathrm{gap}}$ and this pressure coefficient in the `.castep` file (see [Output](#output)). The same applies to any other energy difference, such as a direct gap or the separation of two conduction band valleys.
 
 2. **Splittings of degenerate states.** Strains that lower the symmetry split degenerate band edges, such as the top of the valence band of a cubic semiconductor. The splittings are differences of band energies, and give the shear deformation potentials ($b$ and $d$ in the notation of Bir and Pikus [@BirPikus1974]). Note that conventions for these differ between authors by numerical factors and in the definition of the shear strain.
 
@@ -47,13 +51,16 @@ When using the derivatives:
 
 ## Calculating deformation potentials with CASTEP
 
-The derivatives of the band energies are calculated in an [elastic constants calculation](Cij_DFPT.md) with the linear response (DFPT) method, by adding
+The derivatives of the band energies are calculated in an [elastic constants calculation](Cij_DFPT.md), with either the linear response (DFPT) or the finite displacement method, by adding
 
 ```castep_param
 elastic_calc_deformation_pot : true
 ```
 
-to the `.param` file. Once the response of the density to each strain has been calculated, CASTEP evaluates the first-order change in each band energy (from the Hellmann-Feynman theorem) on the k-points of the *spectral* k-point set. Degenerate states are treated with degenerate perturbation theory.
+to the `.param` file. The derivatives are evaluated on the k-points of the *spectral* k-point set.
+
+* **Linear response.** Once the response of the density to each strain has been calculated, CASTEP evaluates the first-order change in each band energy (from the Hellmann-Feynman theorem). Degenerate states are treated with degenerate perturbation theory.
+* **Finite displacement.** With `elastic_method : finitedisplacement`, CASTEP first calculates the bands of the unstrained crystal at the spectral k-points. Then, for each of the strained structures already used for the elastic constants, it forms the matrix of the strained Hamiltonian, with the self-consistent potential of that structure, between these unstrained bands, and differentiates it with the same five-point formula as the stress. No further self-consistent calculations are needed. Degenerate states are treated in the same way as in linear response, from the eigenvalues of the derivative of the matrix within each degenerate set, so the two methods give the same quantities. The finite displacement method can be used for deformation potentials with functionality that linear response does not support, such as ultrasoft pseudopotentials, non-collinear spin and DFT+U (the Hubbard term of each strained structure is included, from its own self-consistent occupation matrix). See the [finite displacement tutorial](../../tutorials/Elastic_Constants/deformation_potentials_fd.md) for an example.
 
 The k-points are chosen with any of the usual spectral k-point keywords in the `.cell` file, for example
 
@@ -68,14 +75,57 @@ and the number of bands with `spectral_nbands` in the `.param` file. Only the k-
 
 Things to note:
 
-* Deformation potentials can only be calculated with the linear response method; `elastic_method : finitedisplacement` aborts if `elastic_calc_deformation_pot` is set.
+* Deformation potentials by finite displacement are not available with non-local exchange-correlation functionals (hybrid functionals and Hartree-Fock) or `deltascf_mode : 2`.
+* Both methods can be run in parallel over k-points, G-vectors and bands.
 * The derivatives are acoustic deformation potentials, not optical deformation potentials (see [above](#what-are-deformation-potentials)).
 * The derivatives are for a homogeneous strain with the atoms moving with the strain (frozen-ion). Where the strain also produces internal relaxation of the atoms (for example under shear in the diamond structure) the relaxation contributes to the deformation potential, and this contribution is not included.
-* The same restrictions apply as for linear response elastic constants (see [Limitations](Cij_DFPT.md#limitations)).
+* With linear response, the same restrictions apply as for the elastic constants (see [Limitations](Cij_DFPT.md#limitations)).
 
 ## Output
 
-The derivatives are written to `<seedname>.dbands_dstrain`, and also to the `dBand/dStrain` block of the [`.elastic`](../../file-formats/elastic.md) file.
+A summary of the deformation potentials of the band edges is printed in the `.castep` file, and the derivatives of every band are written to `<seedname>.dbands_dstrain`, and also to the `dBand/dStrain` block of the [`.elastic`](../../file-formats/elastic.md) file.
+
+### Summary in the .castep file
+
+At the end of the calculation CASTEP prints a summary of the deformation potentials of the valence band maximum (VBM) and conduction band minimum (CBM), and of the band gap. For the [diamond tutorial](../../tutorials/Elastic_Constants/deformation_potentials.md) it is:
+
+```text
+ ===============================================================================
+                     Deformation Potentials at the Band Edges
+ ===============================================================================
+ Acoustic, frozen-ion band energy derivatives per unit strain (engineering
+ shear), averaged over degenerate states. Single bands are relative to the
+ average potential, so are not absolute; the gap deformation potential is.
+ The VBM and CBM are found among the spectral k-points only, so may not be
+ the true band edges.
+
+ Edge  Spin           k-point (fractional)     Equiv   Bands   Energy (eV)
+ VBM     1       0.00000   0.00000   0.00000       1     2-4     12.669375
+ CBM     1       0.37500   0.00000   0.37500       6       5     16.833673
+
+ Edge  Spin       xx       yy       zz       yz       zx       xy  dE/dlnV
+ VBM     1   -17.375  -17.375  -17.375    0.000    0.000   -0.000  -17.375
+ CBM     1   -27.614   -3.808  -27.614    0.000    0.000    0.000  -19.678
+
+ Deformation potentials in eV per unit strain.
+ dE/dlnV = (xx+yy+zz)/3 is the volume deformation potential.
+ Equiv counts the symmetry-equivalent edge k-points, whose deformation
+ potentials are rotations of those shown.
+
+ Deformation potential of the gap, dEg/dlnV     :     -2.303756 eV
+ Pressure coefficient of the gap, dEg/dP         :      0.005302 eV/GPa
+
+ See diamond.dbands_dstrain for the derivatives of every band.
+ ===============================================================================
+```
+
+* The first table gives, for each spin, the k-point of each band edge, the bands that make up the edge (a degenerate set is listed as a range), and its energy. **Equiv** is the number of symmetry-equivalent k-points with the same edge, such as the six conduction band valleys of diamond; only one of them is shown, and the deformation potentials of the others are rotations of it.
+* The second table gives the derivatives of the band edge energies with respect to the six strain components, averaged over the degenerate set, and the volume deformation potential $\mathrm{d}E/\mathrm{d}\ln\Omega$. As explained [above](#what-are-deformation-potentials), these single-band values are not absolute.
+* The deformation potential of the gap, $a_{\mathrm{gap}}$, and its pressure coefficient, $\mathrm{d}E_g/\mathrm{d}P$, are well defined. The pressure coefficient uses the compliances from the same calculation, as described in [Which quantity to use](#which-quantity-to-use); if the relaxed-ion elastic constants were not calculated, the frozen-ion constants are used and the output says so.
+* The band edges are found **among the spectral k-points only**. If the true VBM or CBM lies elsewhere, the summary describes the edges of the k-points you gave, not those of the crystal. If there is no gap among the spectral k-points (for example in a metal), the summary says so and refers to the `.dbands_dstrain` file.
+* If a degenerate band edge includes the highest band calculated, the summary flags it: increase `spectral_nbands`, as the degenerate set may be incomplete.
+
+### The .dbands_dstrain file
 
 The `.dbands_dstrain` file begins with a short header:
 
