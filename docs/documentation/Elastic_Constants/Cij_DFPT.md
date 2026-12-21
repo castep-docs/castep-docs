@@ -18,6 +18,8 @@ where the bars denote frozen-ion quantities, $\Lambda_j$ is the internal strain 
 
 With `elastic_method : finitedisplacement`, CASTEP instead applies small positive and negative strains to the cell, calculates the ground state of each strained structure, and differentiates the stress (and the forces and polarisation) numerically with a five-point formula. The strain amplitude is set by `elastic_finite_strain`. The relaxed-ion constants are obtained in the same way as above, with the $\Gamma$-point force constants also calculated by finite displacements.
 
+If [deformation potentials](deformation_potentials.md) are requested, they are also obtained by finite differences from the same strained structures.
+
 This method is slower, but works with any functionality that gives stresses, so it can be used where the linear response method is not available (see [Limitations](#limitations)).
 
 The finite displacement method differs from the [Python scripts](Python_scripts.md) and Materials Studio approaches, which relax the atoms in each strained structure with a fixed-cell geometry optimisation, so that no phonon calculation is needed for the relaxed-ion constants.
@@ -100,6 +102,7 @@ The results are written to the `.castep` file and the [`.elastic`](../../file-fo
 * derived properties: Young's moduli, Poisson's ratios, the Voigt, Reuss and Hill averages of the bulk and shear moduli, and the speeds of sound (along the Cartesian axes, and averaged assuming an isotropic material);
 * the internal strain (`Force-corrected internal strain tensor`), in eV/Å per unit strain;
 * if calculated, the proper and improper piezoelectric constants, frozen-ion and relaxed-ion, in C/m^2^.
+* if deformation potentials are calculated, a summary of the deformation potentials of the band edges and the band gap (see [Deformation potentials](deformation_potentials.md#output)).
 
 With `iprint : 2` or higher, the stress-strain coefficients of Wallace and the plain second derivatives of the energy are also printed; these are the same as the thermodynamic elastic constants when the reference stress is zero.
 

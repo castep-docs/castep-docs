@@ -56,7 +56,7 @@ Run CASTEP:
 castep.serial diamond
 ```
 
-After the elastic constants (which are the same as in the previous tutorial), CASTEP calculates the band energies and their derivatives on the spectral k-points, and writes them to `diamond.dbands_dstrain`.
+After the elastic constants (which are the same as in the previous tutorial), CASTEP calculates the band energies and their derivatives on the spectral k-points, and writes them to `diamond.dbands_dstrain`. It also prints a [summary](../../documentation/Elastic_Constants/deformation_potentials.md#summary-in-the-castep-file) of the deformation potentials of the band edges and the gap at the end of `diamond.castep`, which gives the gap deformation potential and pressure coefficient calculated by hand below. The rest of this tutorial explains where these numbers come from, using the `.dbands_dstrain` file.
 
 ## The output file
 
