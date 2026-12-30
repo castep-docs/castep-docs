@@ -9,6 +9,7 @@ import numpy as np
 
 HARTREE_TO_EV = 27.211386245988
 BOHR_TO_ANGSTROM = 0.529177210903
+GROUP_WIDTH_EV = 0.001
 
 
 def read_optics(path, count):
@@ -35,10 +36,26 @@ def read_optics(path, count):
     return np.array(energies), np.array(weights)
 
 
+def group_nearby_roots(energy, weight):
+    """Sum optical weights of roots within 1 meV of each group's lowest root."""
+    indices = np.argsort(energy)
+    energy, weight = energy[indices], weight[indices]
+    grouped_energies = []
+    grouped_weights = []
+    start = 0
+    while start < len(energy):
+        end = np.searchsorted(energy, energy[start] + GROUP_WIDTH_EV, side="right")
+        grouped_energies.append(energy[start:end].mean())
+        grouped_weights.append(weight[start:end].sum())
+        start = end
+    return np.array(grouped_energies), np.array(grouped_weights)
+
+
 def plot_optics(cases, destination):
     fig, axes = plt.subplots(3, 1, figsize=(7.2, 6.0), layout="constrained")
     for ax, (label, path, count) in zip(axes, cases):
         energy, weight = read_optics(path, count)
+        energy, weight = group_nearby_roots(energy, weight)
         weight /= weight.max()
         ax.vlines(energy, 0, weight, color="#156783", linewidth=2)
         ax.scatter(energy, np.zeros_like(energy), color="#204754", s=12, zorder=3)
