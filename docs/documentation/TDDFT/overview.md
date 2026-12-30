@@ -20,7 +20,7 @@ For every TDDFT task in CASTEP 25.12, supply **one electronic k-point**, use **n
 | Excitation energies alone | Use the same spectral setup with `spectral_task : dos` or `spectral_task : bandstructure`. Both modes give a list of roots at the single input k-point. |
 | Total energy and forces for a selected excited state | Set `task : singlepoint` with a positive, one-based `tddft_selected_state`. Request at least that many states. |
 | Relaxation or molecular dynamics on a selected excited-state surface | Use the same state selection with `task : geometryoptimisation` or `task : moleculardynamics` at fixed cell. |
-| Vibrations on a selected excited-state surface | Use `task : phonon`, `phonon_method : finitedisplacement` and the same state selection. CASTEP obtains the force constants from displaced structures. |
+| Vibrations on a selected excited-state surface | Use forces from separate selected-state single points at displaced geometries. See the [N₂ stretch example](#estimate-the-nn-stretch-from-forces) for a CASTEP 25.12 limitation of the built-in phonon workflow. |
 
 In optics, the choice of position operator matters. Use `tddft_position_method : crystal` for a periodic solid with a local or semilocal functional. It uses the response of the occupied orbitals to changes in the Bloch wavevector. For a molecule in a vacuum supercell, use `molecular`, the default, which evaluates the dipole using a real-space position operator centred on the molecule.
 
@@ -153,3 +153,98 @@ Each run samples vertical transitions at just one k-point. This is enough to see
 Check the Kohn–Sham spectrum when adapting the example to another k-point. In test runs for this GaAs cell at Γ with symmetry enabled, the LDA calculation gave a zero Kohn–Sham gap at both 750 and 1000 eV. CASTEP still returned converged TDDFT roots because fixed occupations were imposed. Those roots do not establish that the ground-state reference describes an insulator. The worked GaAs example uses L, where the direct gap in the sampled Kohn–Sham spectrum is open. It does not establish an insulating gap throughout the Brillouin zone.
 
 For quantitative work, converge the cutoff and FFT grid for the chosen potentials, check the ground-state band ordering and test the sensitivity to the exchange–correlation approximation. The values here are checks for reproducing the workflow with these inputs.
+
+## A molecule at Γ: N₂
+
+A molecule makes it easier to see what a list of roots is telling you. Here, the first converged root is flagged as spurious, while a higher root carries much of the optical strength. The same molecule also gives a small example of relaxing an excited state.
+
+For this test, copy `N_00.recpot` from `Test/TDDFT/TDDFT-spectral/` in the CASTEP 25.12 source distribution into the run directory. The initial N–N distance of 1.3786 Å and the 6 Å cell make this a short workflow check. To compare with gas-phase measurements, converge the cell size, cutoff and functional and start the vertical spectrum at an appropriate ground-state geometry.
+
+`n2.cell`
+
+```castep_cell
+%block lattice_abc
+ang
+6.0 6.0 6.0
+90.0 90.0 90.0
+%endblock lattice_abc
+
+%block positions_abs
+ang
+N -0.6893 0.0 0.0
+N  0.6893 0.0 0.0
+%endblock positions_abs
+
+%block species_pot
+N N_00.recpot
+%endblock species_pot
+
+%block kpoints_list
+0 0 0 1
+%endblock kpoints_list
+
+fix_all_cell : true
+```
+
+`n2.param`
+
+```castep_param
+task : spectral
+spectral_theory : tddft
+spectral_task : optics
+xc_functional : lda
+fix_occupancy : true
+cut_off_energy : 300 eV
+elec_energy_tol : 1e-10 eV
+tddft_eigenvalue_tol : 1e-5 eV
+tddft_position_method : molecular
+tddft_num_states : 10
+tddft_nextra_states : 4
+rand_seed : 1234567
+num_dump_cycles : 0
+```
+
+Run `castep n2` and open `n2.tddft`. All ten requested roots converged in the reference run. State 1 is at 5.7536 eV and is marked `spurious`. States 2 and 3 are near 6.4026 eV, with small dipoles. The strongest line among the ten roots is state 9 at 11.5308 eV.
+
+![Stick spectra for GaAs, Si and nitrogen. Dots mark every requested root, including roots with very weak optical strength.](optical-transitions.png)
+
+The plot uses the sum of the three Cartesian weights, $\Omega_I\sum_\alpha |d_{I,\alpha}|^2$, scaled to the strongest line in each panel. Lines within a panel can be compared directly. Nearly degenerate lines may overlap at this scale. A low excitation energy can correspond to a weak optical transition, as the first group of Si roots illustrates.
+
+### Follow a selected state
+
+Use the same cell and start a new run. Remove `spectral_theory` and `spectral_task`, replace the task and root-count lines, and add the selected state and relaxation limits.
+
+```castep_param
+task : geometryoptimisation
+tddft_num_states : 4
+tddft_selected_state : 2
+geom_max_iter : 2
+calculate_stress : false
+```
+
+The state-2 relaxation converged in two steps. The N–N distance increased from 1.3786 to about 1.4275 Å and the selected-state energy fell by about 83 meV. States 2 and 3 are close in energy in this calculation. Inspect both roots when repeating the calculation with different settings.
+
+![Nitrogen state-2 relaxation. The bond length increases, the energy decreases and the maximum force falls by nearly three orders of magnitude.](nitrogen-relaxation.png)
+
+You can regenerate both figures with the [Matplotlib script](plot_examples.py). Pass the GaAs, Si and N₂ optics `.tddft` files in that order, followed by the N₂ relaxation `.geom` file.
+
+### Try the other workflows
+
+Use a fresh directory for each variation. The following runs exercise the main branches of the 25.12 implementation. They use the same N₂ cell unless a different reference input is specified.
+
+| What to try | Input change and check |
+| --- | --- |
+| Conjugate gradients | Starting from the relaxation setup, set `task : singlepoint` and `tddft_eigenvalue_method : cg`. Remove `geom_max_iter`. State 2 was 6.4026 eV at the initial geometry with both CG and Davidson, to four decimal places. |
+| Fixed-volume excited-state MD | Starting from the relaxation setup, set `task : moleculardynamics` and remove `geom_max_iter`. Add `md_ensemble : nve`, `md_temperature : 100 K`, `md_delta_t : 0.25 fs` and `md_num_iter : 2`. The short run writes a `.md` trajectory and recomputes the selected-state forces at the new geometries. The two steps verify the workflow. |
+| Collinear spin | In the optics setup, use `spin_polarised : true` and `spin : 0`. With five requested roots, the lowest calculated root was flagged as a triplet at 4.2493 eV. Request more roots if you need the singlets at higher energy. |
+| Separate response kernel | Keep `xc_functional : lda` and set `tddft_xc_functional : pbe` in the optics setup to change the response kernel while keeping the ground state at LDA. For a block input, use `%block tddft_xc_definition` with a line such as `LDA 1.0`, followed by `%endblock tddft_xc_definition`. |
+| Hybrid response | Use the shipped `Test/TDDFT/TDDFT-spe/N2-PBE0` inputs. Change to the optics task and replace the state selection with `tddft_num_states : 3`. This gives a compact PBE0 test of molecular excitation energies and dipoles. |
+| Energy-only spectral modes | In the Si example, use `spectral_task : dos` or `spectral_task : bandstructure`. Both completed and wrote `si_tddft.bands` with the same one-k-point representation. Use `optics` to get transition dipoles. |
+
+### Estimate the N–N stretch from forces
+
+CASTEP 25.12 recognises the combination of TDDFT state selection and `phonon_method : finitedisplacement`. In the N₂ test, the built-in phonon task stopped during the force check because its TDDFT reference wavefunction had not been written. The displaced-geometry routine in that release also lacks a fresh TDDFT solve before it requests forces. Use independent selected-state single points to obtain the force at each displacement.
+
+Start at the relaxed bond length. Move the two nuclei equally and in opposite directions so the bond length changes by $+h$ or $-h$. In both geometries compute `task : singlepoint` using state 2, Davidson and `tddft_eigenvalue_tol : 1e-6 eV`. Confirm that the relevant roots retain their character. For the bond along $x$, read the two $x$ forces from the **TDDFT Forces** block. The force conjugate to bond length is $F_r=(F_{2x}-F_{1x})/2$. Estimate the stretch force constant as $k=[F_r(r-h)-F_r(r+h)]/(2h)$ and use the reduced mass $\mu$ to obtain the harmonic wavenumber $\tilde{\nu}=\sqrt{k/\mu}/(2\pi c)$ in consistent units.
+
+With $h=0.005$ Å the test gives about 65.79 eV/Å² and 1599 cm⁻¹ for $^{14}\mathrm{N}_2$. Halving the displacement gives 65.59 eV/Å² and 1596 cm⁻¹. These values describe the local curvature of this selected state in the test cell.
