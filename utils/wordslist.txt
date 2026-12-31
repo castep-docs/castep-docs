@@ -351,3 +351,14 @@ Brillouin
 wurtzite
 CBM
 VBM
+Dancoff/M
+Hutter/M
+Lanczos/M
+TDA
+Tamm/M
+eigenproblem/S
+eigensolver/S
+excitonic
+spinor/S
+converge/UD
+polarise/UD
