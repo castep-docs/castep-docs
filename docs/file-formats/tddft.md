@@ -1,9 +1,3 @@
-# .tddft
-
-The `.tddft` file reports excitation energies in eV and labels the character and convergence of each state. For optics runs it also gives the Cartesian transition dipoles as complex real and imaginary pairs. The projection table shows the squared overlaps of the response orbitals with unoccupied Kohn–Sham bands, listed for each contributing occupied band.
-
-Check the first `tddft_num_states` rows for convergence. Extra Davidson trial roots can appear with `Converged = No`. CASTEP appends to the file when reusing a seed, so use the data block for the run or geometry you are analysing. See the [TDDFT overview](../documentation/TDDFT/overview.md) for worked examples.
-
 ```
 BEGIN header
  CASTEP generated TDDFT output

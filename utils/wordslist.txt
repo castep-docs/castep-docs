@@ -351,3 +351,16 @@ Brillouin
 wurtzite
 CBM
 VBM
+Dancoff
+Hutter
+Lanczos
+TDA
+Tamm
+eigenproblem
+eigensolver
+excitonic
+nonlocal
+semilocal
+spinor
+unconverged
+unpolarised
