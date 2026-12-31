@@ -8,9 +8,9 @@ CASTEP first converges the ground-state density. It then calculates the linear r
 
 The Tamm–Dancoff approximation (TDA) keeps the excitation block of the linear-response problem. CASTEP solves the eigenproblem $A X_I = \Omega_I X_I$ iteratively, using either block Davidson or conjugate gradients. The operator $A$ combines the Kohn–Sham energy differences and the induced Hartree and exchange–correlation response. The exchange–correlation kernel is adiabatic, meaning it has no explicit frequency dependence. Each eigenvalue $\Omega_I$ is a vertical excitation energy at the input geometry. The response vector $X_I$ gives the transition dipole and can be projected onto occupied-to-unoccupied Kohn–Sham transitions to help identify the state.
 
-Converging the eigensolver gives you roots of the chosen approximation. Standard adiabatic kernels miss genuine double excitations and local or semilocal kernels can give poor energies for long-range charge transfer [@Maitra2022TDDFT]. In solids, local kernels also lack the long-range response needed to describe some excitonic spectra [@Reining2002TDDFT].
+Converging the eigensolver gives you roots of the chosen approximation. Standard adiabatic kernels miss genuine double excitations and local or semi-local kernels can give poor energies for long-range charge transfer [@Maitra2022TDDFT]. In solids, local kernels also lack the long-range response needed to describe some excitonic spectra [@Reining2002TDDFT].
 
-An unpolarised run targets singlet response. Collinear spin-polarised runs can also give states with triplet character. CASTEP uses a response-kernel diagnostic to flag some roots as `spurious`, including in runs that do not calculate dipoles [@Hesselmann2009TDDFT]. A small transition dipole alone does not make a root spurious. A physical state can be optically dark. Check the character and the contributing transitions before choosing a root for an excited-state calculation.
+A run without spin polarisation targets singlet response. Collinear spin-polarised runs can also give states with triplet character. CASTEP uses a response-kernel diagnostic to flag some roots as `spurious`, including in runs that do not calculate dipoles [@Hesselmann2009TDDFT]. A small transition dipole alone does not make a root spurious. A physical state can be optically dark. Check the character and the contributing transitions before choosing a root for an excited-state calculation.
 
 ## Choose a calculation
 
@@ -24,9 +24,9 @@ For TDDFT calculations, supply **one electronic k-point**, use **norm-conserving
 | Relaxation or molecular dynamics on a selected excited-state surface | Use the same state selection with `task : geometryoptimisation` or `task : moleculardynamics` at fixed cell. |
 | Vibrations on a selected excited-state surface | Use forces from separate selected-state single points at displaced geometries. See the [N~2~ stretch example](#estimate-the-nn-stretch-from-forces) for a CASTEP 25.12 limitation of the built-in phonon workflow. |
 
-In optics, the choice of position operator matters. Use `tddft_position_method : crystal` for a periodic solid with a local or semilocal functional. It uses the response of the occupied orbitals to changes in the Bloch wavevector. For a molecule in a vacuum supercell, use `molecular`, the default, which evaluates the dipole using a real-space position operator centred on the molecule.
+In optics, the choice of position operator matters. Use `tddft_position_method : crystal` for a periodic solid with a local or semi-local functional. It uses the response of the occupied orbitals to changes in the Bloch wavevector. For a molecule in a vacuum supercell, use `molecular`, the default, which evaluates the dipole using a real-space position operator centred on the molecule.
 
-For a selected state the energy is $E_0 + \Omega_I$. Its force is the ground-state force minus the gradient of the excitation energy with respect to the atomic positions. Use a local or semilocal functional and $\Gamma$ for force-based work. CASTEP warns that non-$\Gamma$ forces are untested and does not implement the excited-state force correction for nonlocal XC, including hybrids. Hybrid excitation energies are available for supported kernels such as PBE0. TDDFT stress is unavailable, so set `fix_all_cell : true` in the cell file for geometry optimisation and use a fixed-volume ensemble for MD. Leave `calculate_stress` off. If the excited state can lower the symmetry, start with symmetry disabled.
+For a selected state the energy is $E_0 + \Omega_I$. Its force is the ground-state force minus the gradient of the excitation energy with respect to the atomic positions. Use a local or semi-local functional and $\Gamma$ for force-based work. CASTEP warns that non-$\Gamma$ forces are untested and does not implement the excited-state force correction for non-local XC, including hybrids. Hybrid excitation energies are available for supported kernels such as PBE0. TDDFT stress is unavailable, so set `fix_all_cell : true` in the cell file for geometry optimisation and use a fixed-volume ensemble for MD. Leave `calculate_stress` off. If the excited state can lower the symmetry, start with symmetry disabled.
 
 If you plan to relax a state, start with a spectrum and identify the root you want from its character and band projections. Recheck those quantities as the geometry changes. Level crossings and near-degeneracies can change which state a given root index refers to. MD uses the forces of the requested root at each geometry. It does not propagate electronic populations or include surface hopping.
 
@@ -47,7 +47,7 @@ Run `castep -help search tddft` to list the parameters available in your executa
 | `tddft_method` | `HUTTER` | Use `HUTTER`. |
 | `tddft_eigenvalue_method` | `DAVIDSON` | Use `DAVIDSON` for block Davidson or `CG` for conjugate gradients. |
 | `tddft_approximation` | `TAMM-DANCOFF` | Use `TAMM-DANCOFF`. |
-| `tddft_position_method` | `MOLECULAR` | Use `MOLECULAR` for a molecule or `CRYSTAL` for periodic optics with local or semilocal XC. |
+| `tddft_position_method` | `MOLECULAR` | Use `MOLECULAR` for a molecule or `CRYSTAL` for periodic optics with local or semi-local XC. |
 
 ## Read the output
 
@@ -62,7 +62,7 @@ Run `castep -help search tddft` to list the parameters available in your executa
 
 In the spectroscopic table, check the first `tddft_num_states` rows. If the file contains multiple output blocks, read the block for the run or geometry you are analysing. Extra Davidson roots can appear with `Converged = No` even in a successful run. For a given polarisation, use the transition energy times the squared magnitude of the projected complex dipole to compare relative oscillator strengths. The reported band-projection weights depend on how much of the response is represented by the available Kohn–Sham bands.
 
-If one of the requested roots fails to converge, check the ground-state SCF first. For Davidson, try enlarging the extra-state subspace, especially if the last requested root falls in a group of nearly degenerate states. Increase `tddft_max_iter` if the roots are still settling at the iteration limit. CASTEP writes a checkpoint before stopping on unconverged requested roots. Keep output from different runs in fresh directories, since CASTEP appends to the `.tddft` file.
+If one of the requested roots fails to converge, check the ground-state SCF first. For Davidson, try enlarging the extra-state subspace, especially if the last requested root falls in a group of nearly degenerate states. Increase `tddft_max_iter` if the roots are still settling at the iteration limit. CASTEP writes a checkpoint before stopping if any requested roots still fail to converge. Keep output from different runs in fresh directories, since CASTEP appends to the `.tddft` file.
 
 ## Worked examples for GaAs and Si
 
